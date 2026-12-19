@@ -28,6 +28,7 @@ interface JalFlowState {
   aiStatus: AiStatusResponse | null
   wsConnected: boolean
   sidebarCollapsed: boolean
+  theme: 'dark' | 'light'
   selectedZoneId: string | null
   selectedSensorId: string | null
   isLoading: boolean
@@ -40,6 +41,8 @@ interface JalFlowState {
   }[]
 
   setSidebarCollapsed: (v: boolean) => void
+  setTheme: (theme: 'dark' | 'light') => void
+  toggleTheme: () => void
   setSelectedZoneId: (id: string | null) => void
   setSelectedSensorId: (id: string | null) => void
   setWsConnected: (v: boolean) => void
@@ -92,6 +95,9 @@ export const useJalFlowStore = create<JalFlowState>((set, get) => ({
   aiStatus: null,
   wsConnected: false,
   sidebarCollapsed: false,
+  theme: (typeof window !== 'undefined' && window.localStorage.getItem('jalflow-theme') === 'light'
+    ? 'light'
+    : 'dark') as 'dark' | 'light',
   selectedZoneId: null,
   selectedSensorId: null,
   isLoading: false,
@@ -99,6 +105,17 @@ export const useJalFlowStore = create<JalFlowState>((set, get) => ({
   liveFlowHistory: [],
 
   setSidebarCollapsed: (v) => set({ sidebarCollapsed: v }),
+  setTheme: (theme) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', theme === 'dark')
+      window.localStorage.setItem('jalflow-theme', theme)
+    }
+    set({ theme })
+  },
+  toggleTheme: () => {
+    const next = get().theme === 'dark' ? 'light' : 'dark'
+    get().setTheme(next)
+  },
   setSelectedZoneId: (id) => set({ selectedZoneId: id, selectedSensorId: null }),
   setSelectedSensorId: (id) => set({ selectedSensorId: id }),
   setWsConnected: (v) => set({ wsConnected: v }),
@@ -114,6 +131,27 @@ export const useJalFlowStore = create<JalFlowState>((set, get) => ({
         api.getAllocationHistory(),
         api.getAiStatus(),
       ])
+      const timeBuckets = new Map<string, { demand: number; consumption: number }>()
+      for (const pt of forecast.historical_comparison) {
+        if (pt.is_forecast || pt.observed_measured === null) continue
+        const cur = timeBuckets.get(pt.timestamp) ?? { demand: 0, consumption: 0 }
+        cur.demand += pt.regression_estimate
+        cur.consumption += pt.observed_measured
+        timeBuckets.set(pt.timestamp, cur)
+      }
+      const histPoints = Array.from(timeBuckets.entries())
+        .slice(-10)
+        .map(([iso, vals]) => ({
+          timestamp: new Date(iso).toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }),
+          supply: overview.available_water_supply_m3_hr,
+          demand: Math.round(vals.demand * 10) / 10,
+          consumption: Math.round(vals.consumption * 10) / 10,
+        }))
+
       const ts = new Date(overview.updated_at).toLocaleTimeString('en-IN', {
         hour: '2-digit',
         minute: '2-digit',
@@ -128,14 +166,25 @@ export const useJalFlowStore = create<JalFlowState>((set, get) => ({
         allocationHistory: allocHistory,
         aiStatus,
         isLoading: false,
-        liveFlowHistory: [
-          {
-            timestamp: ts,
-            supply: overview.available_water_supply_m3_hr,
-            demand: overview.total_predicted_demand_m3_hr,
-            consumption: overview.total_consumption_m3_hr,
-          },
-        ],
+        liveFlowHistory:
+          histPoints.length >= 2
+            ? [
+                ...histPoints,
+                {
+                  timestamp: ts,
+                  supply: overview.available_water_supply_m3_hr,
+                  demand: overview.total_predicted_demand_m3_hr,
+                  consumption: overview.total_consumption_m3_hr,
+                },
+              ]
+            : [
+                {
+                  timestamp: ts,
+                  supply: overview.available_water_supply_m3_hr,
+                  demand: overview.total_predicted_demand_m3_hr,
+                  consumption: overview.total_consumption_m3_hr,
+                },
+              ],
       })
     } catch (err) {
       set({

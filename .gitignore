@@ -18,8 +18,9 @@ backend/target/
 .env.local
 .env.*.local
 
-# OS & Editor
+# OS, Office & Editor
 .DS_Store
 Thumbs.db
+~$*
 .vscode/
 .idea/

@@ -78,7 +78,7 @@ export function SettingsPage() {
             <SettingsIcon className="h-5 w-5 text-[#22D3EE]" />
             System, Simulation & LM Studio Settings
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Backend-only AI gateway config & synthetic Butibori simulation controls
           </p>
         </div>
@@ -121,7 +121,7 @@ export function SettingsPage() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">LM Studio Base URL</label>
+              <label className="text-xs font-medium text-muted-foreground">LM Studio Base URL</label>
               <Input {...form.register('lm_studio_base_url')} />
               {form.formState.errors.lm_studio_base_url && (
                 <p className="text-[11px] text-[#EF4444]">
@@ -131,7 +131,7 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Active Model ID</label>
+              <label className="text-xs font-medium text-muted-foreground">Active Model ID</label>
               {aiStatus && aiStatus.available_models.length > 0 ? (
                 <SelectNative {...form.register('lm_studio_model')}>
                   {aiStatus.available_models.map((m) => (
@@ -146,7 +146,7 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Temperature (0.0 – 1.5)</label>
+              <label className="text-xs font-medium text-muted-foreground">Temperature (0.0 – 1.5)</label>
               <Input
                 type="number"
                 step="0.05"
@@ -155,7 +155,7 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Max Tokens</label>
+              <label className="text-xs font-medium text-muted-foreground">Max Tokens</label>
               <Input
                 type="number"
                 step="64"
@@ -174,7 +174,7 @@ export function SettingsPage() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">
+              <label className="text-xs font-medium text-muted-foreground">
                 Simulation Tick Interval (ms)
               </label>
               <Input
@@ -185,7 +185,7 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">
+              <label className="text-xs font-medium text-muted-foreground">
                 Base Available Supply (m³/hr)
               </label>
               <Input
@@ -196,7 +196,7 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">
+              <label className="text-xs font-medium text-muted-foreground">
                 Shortage Supply Factor (0.25 – 1.0)
               </label>
               <Input
@@ -207,14 +207,14 @@ export function SettingsPage() {
             </div>
 
             <div className="flex flex-col justify-end space-y-3">
-              <div className="flex items-center justify-between rounded-lg border border-[#27272A] bg-[#09090B]/70 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-lg border border-border bg-background/70 px-3 py-2 text-xs">
                 <span>Shortage Demonstration Mode</span>
                 <Switch
                   checked={form.watch('shortage_mode')}
                   onCheckedChange={(v) => form.setValue('shortage_mode', v)}
                 />
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[#27272A] bg-[#09090B]/70 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-lg border border-border bg-background/70 px-3 py-2 text-xs">
                 <span>Zone B Synthetic Flow Divergence</span>
                 <Switch
                   checked={form.watch('zone_b_anomaly_injected')}
@@ -240,7 +240,7 @@ export function SettingsPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-1.5">
-            <label className="text-xs font-medium text-[#A1A1AA]">
+            <label className="text-xs font-medium text-muted-foreground">
               Update CARTO Basemaps API Key (leave blank to keep active key)
             </label>
             <Input

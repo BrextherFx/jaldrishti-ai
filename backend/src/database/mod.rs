@@ -304,13 +304,9 @@ pub fn synthetic_zone_base_demand(zone_id: &str, ts: DateTime<Utc>, anomaly_zone
         }
     };
 
-    let outlet_flow = if zone_id == "zone-b" && anomaly_zone_b {
-        // Synthetic abnormal distribution divergence on Zone B outlet
-        base_consumption * (1.0 + loss_ratio)
-    } else {
-        base_consumption * (1.0 + loss_ratio)
-    };
-    let inlet_flow = base_consumption * 1.02 + (hour - 12.0).sin() * 6.0;
+    let outlet_flow = base_consumption * (1.0 + loss_ratio);
+    // Normal feeder inlet balances outlet losses with realistic diurnal pumping head swing
+    let inlet_flow = base_consumption * 1.042 + (hour * std::f64::consts::PI / 12.0).sin() * 12.0;
 
     (
         (inlet_flow * 100.0).round() / 100.0,

@@ -110,12 +110,12 @@ export function MonitoringPage() {
             <Activity className="h-5 w-5 text-[#22D3EE]" />
             Live Water Monitoring
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Inlet, outlet, tank level & zone consumption across 16 synthetic monitoring points
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Filter className="h-3.5 w-3.5" />
           </div>
           <SelectNative
@@ -163,13 +163,13 @@ export function MonitoringPage() {
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 10, right: 14, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-                <XAxis dataKey="time" stroke="#A1A1AA" fontSize={11} />
-                <YAxis stroke="#A1A1AA" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="time" stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    borderColor: '#27272A',
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -212,7 +212,7 @@ export function MonitoringPage() {
           <CardContent className="space-y-3">
             {selectedSensor ? (
               <>
-                <div className="rounded-xl border border-[#0EA5E9]/35 bg-[#09090B]/80 p-3.5">
+                <div className="rounded-xl border border-[#0EA5E9]/35 bg-background/80 p-3.5">
                   <div className="flex items-center justify-between">
                     <Badge variant="cyan">{selectedSensor.id}</Badge>
                     <Badge variant="success">SYNTHETIC ONLINE</Badge>
@@ -222,25 +222,25 @@ export function MonitoringPage() {
                     <span className="font-mono-num text-3xl font-bold text-[#22D3EE]">
                       {formatNum(selectedSensor.latest_value)}
                     </span>
-                    <span className="text-xs text-[#A1A1AA]">{selectedSensor.unit}</span>
+                    <span className="text-xs text-muted-foreground">{selectedSensor.unit}</span>
                   </div>
-                  <div className="mt-2 text-[11px] text-[#A1A1AA]">
+                  <div className="mt-2 text-[11px] text-muted-foreground">
                     Updated: {formatDateTime(selectedSensor.latest_timestamp)}
                   </div>
                 </div>
-                <div className="space-y-1.5 rounded-xl border border-[#27272A] bg-[#18181B]/40 p-3 text-xs">
+                <div className="space-y-1.5 rounded-xl border border-border bg-muted/40 p-3 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#A1A1AA]">Zone ID</span>
+                    <span className="text-muted-foreground">Zone ID</span>
                     <span className="font-mono-num">{selectedSensor.zone_id}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#A1A1AA]">Sensor Role</span>
+                    <span className="text-muted-foreground">Sensor Role</span>
                     <span className="capitalize">
                       {selectedSensor.sensor_type.replace('_', ' ')}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#A1A1AA]">Coordinates (Approx.)</span>
+                    <span className="text-muted-foreground">Coordinates (Approx.)</span>
                     <span className="font-mono-num">
                       {selectedSensor.latitude.toFixed(4)}, {selectedSensor.longitude.toFixed(4)}
                     </span>
@@ -248,7 +248,7 @@ export function MonitoringPage() {
                 </div>
               </>
             ) : (
-              <div className="py-12 text-center text-xs text-[#A1A1AA]">
+              <div className="py-12 text-center text-xs text-muted-foreground">
                 Select a monitoring point.
               </div>
             )}
@@ -278,8 +278,8 @@ export function MonitoringPage() {
                   className={cn(
                     'flex flex-col justify-between rounded-xl border p-3 text-left transition-all cursor-pointer',
                     active
-                      ? 'border-[#22D3EE] bg-[#18181B] shadow-[0_0_20px_rgba(34,211,238,0.12)]'
-                      : 'border-[#27272A] bg-[#09090B]/75 hover:border-[#0EA5E9]/50',
+                      ? 'border-[#22D3EE] bg-muted shadow-[0_0_20px_rgba(34,211,238,0.12)]'
+                      : 'border-border bg-background/75 hover:border-[#0EA5E9]/50',
                   )}
                 >
                   <div className="flex items-center justify-between">
@@ -290,12 +290,12 @@ export function MonitoringPage() {
                       {s.sensor_type.replace('_', ' ')}
                     </Badge>
                   </div>
-                  <div className="mt-2 text-xs font-medium text-[#FAFAFA]">{s.name}</div>
+                  <div className="mt-2 text-xs font-medium text-foreground">{s.name}</div>
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="font-mono-num text-lg font-bold text-[#FAFAFA]">
+                    <span className="font-mono-num text-lg font-bold text-foreground">
                       {formatNum(s.latest_value)}
                     </span>
-                    <span className="text-[11px] text-[#A1A1AA]">{s.unit}</span>
+                    <span className="text-[11px] text-muted-foreground">{s.unit}</span>
                   </div>
                 </button>
               )

@@ -89,7 +89,7 @@ export function ReportsPage() {
             <FileText className="h-5 w-5 text-[#22D3EE]" />
             Municipal Reports & Exports
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Daily supply, zone consumption, demand forecast, anomaly summary & LP allocation audits
           </p>
         </div>
@@ -162,7 +162,7 @@ export function ReportsPage() {
                 <TabsContent value="zones" className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                      <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3">Zone</th>
                         <th className="py-2 pr-3">Population (Est.)</th>
                         <th className="py-2 pr-3">Consumption</th>
@@ -172,7 +172,7 @@ export function ReportsPage() {
                         <th className="py-2">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272A]/60">
+                    <tbody className="divide-y divide-border/60">
                       {report.zones.map((z) => (
                         <tr key={z.id}>
                           <td className="py-2.5 pr-3 font-medium">{z.name}</td>
@@ -203,7 +203,7 @@ export function ReportsPage() {
                 <TabsContent value="forecast" className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                      <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3">Zone</th>
                         <th className="py-2 pr-3">Horizon</th>
                         <th className="py-2 pr-3">Timestamp</th>
@@ -212,7 +212,7 @@ export function ReportsPage() {
                         <th className="py-2">Model</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272A]/60">
+                    <tbody className="divide-y divide-border/60">
                       {report.forecasts.slice(0, 20).map((f) => (
                         <tr key={f.id}>
                           <td className="py-2 pr-3 font-medium">{f.zone_name ?? f.zone_id}</td>
@@ -224,7 +224,7 @@ export function ReportsPage() {
                             {formatNum(f.predicted_demand)}
                           </td>
                           <td className="py-2 pr-3 font-mono-num">{formatNum(f.baseline_ma_demand)}</td>
-                          <td className="py-2 font-mono-num text-[#A1A1AA]">{f.model_version}</td>
+                          <td className="py-2 font-mono-num text-muted-foreground">{f.model_version}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -234,7 +234,7 @@ export function ReportsPage() {
                 <TabsContent value="anomalies" className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                      <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3">Detected</th>
                         <th className="py-2 pr-3">Zone</th>
                         <th className="py-2 pr-3">Severity</th>
@@ -242,14 +242,14 @@ export function ReportsPage() {
                         <th className="py-2">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272A]/60">
+                    <tbody className="divide-y divide-border/60">
                       {report.anomalies.map((a) => (
                         <tr key={a.id}>
                           <td className="py-2 pr-3 font-mono-num">{formatDateTime(a.detected_at)}</td>
                           <td className="py-2 pr-3 font-medium">{a.zone_name ?? a.zone_id}</td>
                           <td className="py-2 pr-3 uppercase">{a.severity}</td>
                           <td className="py-2 pr-3 uppercase">{a.status}</td>
-                          <td className="py-2 text-[#A1A1AA]">{a.description}</td>
+                          <td className="py-2 text-muted-foreground">{a.description}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -259,7 +259,7 @@ export function ReportsPage() {
                 <TabsContent value="allocations" className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                      <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3">Created</th>
                         <th className="py-2 pr-3">Zone</th>
                         <th className="py-2 pr-3">Demand</th>
@@ -268,7 +268,7 @@ export function ReportsPage() {
                         <th className="py-2">Coverage</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272A]/60">
+                    <tbody className="divide-y divide-border/60">
                       {report.allocations.map((al) => (
                         <tr key={al.id}>
                           <td className="py-2 pr-3 font-mono-num">{formatDateTime(al.created_at)}</td>

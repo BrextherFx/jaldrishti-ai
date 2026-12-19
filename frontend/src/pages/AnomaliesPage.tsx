@@ -49,14 +49,14 @@ export function AnomaliesPage() {
             <AlertTriangle className="h-5 w-5 text-[#F59E0B]" />
             Anomaly Detection & Distribution Loss Indicators
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Statistical Z-score + Polars rolling-average deviation + multivariate isolation index
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs">
-            <span className="text-[#A1A1AA]">Zone B Anomaly Demo</span>
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
+            <span className="text-muted-foreground">Zone B Anomaly Demo</span>
             <Switch
               checked={overview?.simulation.zone_b_anomaly_injected ?? false}
               onCheckedChange={(checked) =>
@@ -88,7 +88,7 @@ export function AnomaliesPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#A1A1AA]" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by zone, sensor, type, or description..."
             value={searchQuery}
@@ -116,7 +116,7 @@ export function AnomaliesPage() {
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
               <CheckCircle2 className="h-8 w-8 text-[#22C55E]" />
               <div className="mt-2 text-sm font-medium">No matching anomaly investigation alerts</div>
-              <p className="mt-1 text-xs text-[#A1A1AA]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Adjust filters or enable the Zone B synthetic divergence toggle to test detection.
               </p>
             </CardContent>
@@ -148,8 +148,8 @@ export function AnomaliesPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono-num text-xs text-[#A1A1AA]">
-                      Score: <strong className="text-[#FAFAFA]">{a.score.toFixed(2)}</strong>
+                    <span className="font-mono-num text-xs text-muted-foreground">
+                      Score: <strong className="text-foreground">{a.score.toFixed(2)}</strong>
                     </span>
                     <Badge
                       variant={
@@ -169,7 +169,7 @@ export function AnomaliesPage() {
                 <CardDescription>Detected at {formatDateTime(a.detected_at)}</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="max-w-3xl text-xs leading-relaxed text-[#CBD5E1]">
+                <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
                   {a.description}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">

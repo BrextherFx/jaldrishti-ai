@@ -64,7 +64,7 @@ export function EnergyPage() {
 
   if (!energyOverview) {
     return (
-      <div className="glass-panel rounded-xl p-8 text-center text-sm text-[#A1A1AA]">
+      <div className="glass-panel rounded-xl p-8 text-center text-sm text-muted-foreground">
         Loading SolarFlow telemetry...
       </div>
     )
@@ -79,22 +79,22 @@ export function EnergyPage() {
             <Sun className="h-5 w-5 text-[#F59E0B]" />
             SolarFlow — Distributed Solar Energy Intelligence
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Autonomous ESP32 + LiFePO4 battery telemetry nodes powering distributed water monitoring
             (isolated from water hydraulics)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs">
-            <Moon className="h-3.5 w-3.5 text-[#A1A1AA]" />
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
+            <Moon className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Night Override (0 W)</span>
             <Switch
               checked={energyOverview.simulation.night_override}
               onCheckedChange={(v) => simulateEnergy({ night_override: v })}
             />
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
             <BatteryWarning className="h-3.5 w-3.5 text-[#F59E0B]" />
             <span>Low-Battery Demo</span>
             <Switch
@@ -213,13 +213,13 @@ export function EnergyPage() {
                     <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-                <XAxis dataKey="time" stroke="#A1A1AA" fontSize={11} />
-                <YAxis stroke="#A1A1AA" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="time" stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    borderColor: '#27272A',
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -255,13 +255,13 @@ export function EnergyPage() {
             <div className="h-36">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-                  <XAxis dataKey="time" stroke="#A1A1AA" fontSize={10} />
-                  <YAxis domain={[0, 100]} stroke="#A1A1AA" fontSize={10} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="time" stroke="var(--muted-foreground)" fontSize={10} />
+                  <YAxis domain={[0, 100]} stroke="var(--muted-foreground)" fontSize={10} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#111114',
-                      borderColor: '#27272A',
+                      backgroundColor: 'var(--popover)',
+                      borderColor: 'var(--border)',
                       borderRadius: '8px',
                       fontSize: '11px',
                     }}
@@ -289,15 +289,15 @@ export function EnergyPage() {
                   <div
                     key={al.id}
                     onClick={() => setSelectedStationId(al.station_id)}
-                    className="cursor-pointer rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 text-xs hover:border-[#F59E0B]/50"
+                    className="cursor-pointer rounded-lg border border-border bg-background p-2.5 text-xs hover:border-[#F59E0B]/50"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#FAFAFA]">{al.station_name}</span>
+                      <span className="font-semibold text-foreground">{al.station_name}</span>
                       <Badge variant={al.severity === 'critical' ? 'danger' : 'warning'}>
                         {al.severity.toUpperCase()} · {formatNum(al.battery_percentage, 0)}%
                       </Badge>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#A1A1AA]">{al.message}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">{al.message}</p>
                   </div>
                 ))
               )}
@@ -309,10 +309,10 @@ export function EnergyPage() {
       {/* 8 Battery Status & ESP32 Hardware Station Cards */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#FAFAFA]">
+          <h2 className="text-sm font-semibold text-foreground">
             Distributed Solar Monitoring Stations (Click to inspect history)
           </h2>
-          <span className="text-xs text-[#A1A1AA]">
+          <span className="text-xs text-muted-foreground">
             Architecture ready for physical ESP32 MQTT / REST ingestion
           </span>
         </div>
@@ -354,8 +354,8 @@ export function EnergyPage() {
                       {st.connectivity_status}
                     </Badge>
                   </div>
-                  <div className="mt-1.5 text-sm font-semibold text-[#FAFAFA]">{st.name}</div>
-                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#71717A]">
+                  <div className="mt-1.5 text-sm font-semibold text-foreground">{st.name}</div>
+                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
                     <Cpu className="h-3 w-3" />
                     <span>
                       {st.controller_type} · {st.connectivity_protocol} ({st.rssi_dbm} dBm)
@@ -365,26 +365,26 @@ export function EnergyPage() {
 
                 <div className="mt-3 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#A1A1AA]">Battery Charge</span>
-                    <span className="font-mono-num font-semibold text-[#FAFAFA]">
+                    <span className="text-muted-foreground">Battery Charge</span>
+                    <span className="font-mono-num font-semibold text-foreground">
                       {formatNum(st.battery_percentage)}% ({formatNum(st.estimated_backup_hours)}h)
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#18181B]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className={cn('h-full rounded-full transition-all duration-500', barColor)}
                       style={{ width: `${Math.min(100, Math.max(4, st.battery_percentage))}%` }}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5">
-                      <div className="text-[10px] text-[#71717A]">Solar Gen</div>
+                    <div className="rounded-lg border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">Solar Gen</div>
                       <div className="font-mono-num font-semibold text-[#F59E0B]">
                         {formatNum(st.solar_generation_watts)} W
                       </div>
                     </div>
-                    <div className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5">
-                      <div className="text-[10px] text-[#71717A]">Node Load</div>
+                    <div className="rounded-lg border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">Node Load</div>
                       <div className="font-mono-num font-semibold text-[#22D3EE]">
                         {formatNum(st.energy_consumption_watts)} W
                       </div>
@@ -413,7 +413,7 @@ export function EnergyPage() {
           <CardContent className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="py-2 pr-4">Timestamp</th>
                   <th className="py-2 pr-4">Solar Generation (W)</th>
                   <th className="py-2 pr-4">Battery SoC (%)</th>
@@ -421,10 +421,10 @@ export function EnergyPage() {
                   <th className="py-2">Source Label</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#27272A]/60">
+              <tbody className="divide-y divide-border/60">
                 {stationDetail.readings.slice(0, 12).map((r) => (
                   <tr key={r.id}>
-                    <td className="py-2 pr-4 font-mono-num text-[#A1A1AA]">
+                    <td className="py-2 pr-4 font-mono-num text-muted-foreground">
                       {formatDateTime(r.timestamp)}
                     </td>
                     <td className="py-2 pr-4 font-mono-num font-semibold text-[#F59E0B]">

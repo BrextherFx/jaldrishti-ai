@@ -117,7 +117,7 @@ export function AllocationPage() {
             <Sliders className="h-5 w-5 text-[#22D3EE]" />
             Constrained Water Allocation Engine (Rust LP)
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Deterministic Linear Programming (`good_lp` + `microlp`) minimising weighted unmet demand
             subject to supply & essential service constraints
           </p>
@@ -168,21 +168,21 @@ export function AllocationPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B]/80 p-2.5">
-                <div className="text-[#A1A1AA]">Available</div>
+              <div className="rounded-lg border border-border bg-background/80 p-2.5">
+                <div className="text-muted-foreground">Available</div>
                 <div className="mt-1 font-mono-num text-sm font-bold text-[#0EA5E9]">
                   {formatNum(availableSupply)} m³/hr
                 </div>
               </div>
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B]/80 p-2.5">
-                <div className="text-[#A1A1AA]">Total Forecast</div>
+              <div className="rounded-lg border border-border bg-background/80 p-2.5">
+                <div className="text-muted-foreground">Total Forecast</div>
                 <div className="mt-1 font-mono-num text-sm font-bold text-[#22D3EE]">
                   {formatNum(totalDemand)} m³/hr
                 </div>
               </div>
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B]/80 p-2.5">
-                <div className="text-[#A1A1AA]">Essential Min Sum</div>
-                <div className="mt-1 font-mono-num text-sm font-bold text-[#FAFAFA]">
+              <div className="rounded-lg border border-border bg-background/80 p-2.5">
+                <div className="text-muted-foreground">Essential Min Sum</div>
+                <div className="mt-1 font-mono-num text-sm font-bold text-foreground">
                   {formatNum(totalMin)} m³/hr
                 </div>
               </div>
@@ -228,13 +228,13 @@ export function AllocationPage() {
           <CardContent className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={comparisonChart} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-                <XAxis dataKey="zone" stroke="#A1A1AA" fontSize={11} />
-                <YAxis stroke="#A1A1AA" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="zone" stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    borderColor: '#27272A',
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -262,7 +262,7 @@ export function AllocationPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="py-2.5 pr-3">Zone</th>
                   <th className="py-2.5 pr-3">Forecast Demand (m³/hr)</th>
                   <th className="py-2.5 pr-3">Priority Weight</th>
@@ -273,14 +273,14 @@ export function AllocationPage() {
                   <th className="py-2.5">Coverage & Rationale</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#27272A]/60">
+              <tbody className="divide-y divide-border/60">
                 {zoneConfigs.map((cfg) => {
                   const res = activeAllocations.find((a) => a.zone_id === cfg.zone_id)
                   return (
-                    <tr key={cfg.zone_id} className="hover:bg-[#18181B]/35">
-                      <td className="py-3 pr-3 font-medium text-[#FAFAFA]">
+                    <tr key={cfg.zone_id} className="hover:bg-muted/35">
+                      <td className="py-3 pr-3 font-medium text-foreground">
                         <div>{cfg.code}</div>
-                        <div className="text-[11px] text-[#A1A1AA]">
+                        <div className="text-[11px] text-muted-foreground">
                           {cfg.name.replace(' (Synthetic)', '')}
                         </div>
                       </td>
@@ -351,7 +351,7 @@ export function AllocationPage() {
                             <Badge variant={res.coverage_pct >= 99 ? 'success' : 'warning'}>
                               {formatNum(res.coverage_pct)}% served
                             </Badge>
-                            <div className="text-[11px] text-[#A1A1AA]">{res.notes}</div>
+                            <div className="text-[11px] text-muted-foreground">{res.notes}</div>
                           </div>
                         ) : (
                           '—'
@@ -375,7 +375,7 @@ export function AllocationPage() {
         <CardContent className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="py-2 pr-3">Timestamp</th>
                 <th className="py-2 pr-3">Zone</th>
                 <th className="py-2 pr-3">Supply Pool</th>
@@ -384,10 +384,10 @@ export function AllocationPage() {
                 <th className="py-2 pr-3">Unmet</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#27272A]/60">
+            <tbody className="divide-y divide-border/60">
               {allocationHistory.slice(0, 12).map((row) => (
                 <tr key={row.id}>
-                  <td className="py-2 pr-3 font-mono-num text-[#A1A1AA]">
+                  <td className="py-2 pr-3 font-mono-num text-muted-foreground">
                     {formatDateTime(row.created_at)}
                   </td>
                   <td className="py-2 pr-3 font-medium">{row.zone_name ?? row.zone_id}</td>

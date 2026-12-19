@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import {
@@ -6,228 +6,470 @@ import {
   AlertTriangle,
   Bell,
   Bot,
-  ChevronLeft,
   ChevronRight,
+  ChevronsUpDown,
   Crosshair,
   Droplets,
   FileText,
   Gauge,
   LayoutDashboard,
   Map as MapIcon,
+  Moon,
   Pause,
   Play,
+  PlusCircle,
   RotateCcw,
-  Search,
   Settings,
   Sliders,
   Sun,
   TrendingUp,
+  Waves,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Separator } from '@/components/ui/separator'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 import { cn, formatShortTime } from '@/lib/utils'
 import { useJalFlowStore } from '@/stores/useJalFlowStore'
 
-const PRIMARY_NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/monitoring', label: 'Live Monitoring', icon: Activity },
-  { to: '/map', label: 'Water Network Map', icon: MapIcon },
-  { to: '/forecasting', label: 'Demand Forecasting', icon: TrendingUp },
-  { to: '/allocation', label: 'Water Allocation', icon: Sliders },
+const MUNICIPAL_NETWORKS = [
+  {
+    id: 'all',
+    name: 'Butibori Parishad',
+    plan: 'PS 1.2 · 8-Zone Grid',
+    icon: Droplets,
+    route: '/dashboard',
+  },
+  {
+    id: 'midc',
+    name: 'MIDC Phase I & II',
+    plan: 'Industrial Corridor',
+    icon: Waves,
+    route: '/map',
+  },
+  {
+    id: 'solar',
+    name: 'SolarFlow Telemetry',
+    plan: '8 ESP32 Solar Nodes',
+    icon: Sun,
+    route: '/energy',
+  },
 ]
 
-const DIAGNOSTICS_NAV = [
-  { to: '/anomalies', label: 'Anomaly Detection', icon: AlertTriangle },
-  { to: '/leaks', label: 'Leak Localization', icon: Crosshair },
-  { to: '/energy', label: 'SolarFlow Energy', icon: Sun },
-  { to: '/ai-assistant', label: 'AI Assistant', icon: Bot },
-  { to: '/reports', label: 'Reports', icon: FileText },
-  { to: '/settings', label: 'Settings', icon: Settings },
-]
+const PAGE_META: Record<string, { title: string; group: string }> = {
+  '/dashboard': { title: 'Dashboard', group: 'Home' },
+  '/monitoring': { title: 'Live Monitoring', group: 'Operations' },
+  '/map': { title: 'Water Network Map', group: 'Operations' },
+  '/forecasting': { title: 'Demand Forecasting', group: 'Water Intelligence' },
+  '/allocation': { title: 'Water Allocation', group: 'Water Intelligence' },
+  '/anomalies': { title: 'Anomaly Detection', group: 'Water Intelligence' },
+  '/leaks': { title: 'Leak Localization', group: 'Water Intelligence' },
+  '/energy': { title: 'SolarFlow Energy', group: 'Energy & AI' },
+  '/ai-assistant': { title: 'AI Assistant', group: 'Energy & AI' },
+  '/reports': { title: 'Reports & Exports', group: 'Documents' },
+  '/settings': { title: 'System Settings', group: 'System' },
+}
 
 export function CommandLayout({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [notifOpen, setNotifOpen] = useState(false)
-  const [navSearch, setNavSearch] = useState('')
+  const [activeNetwork, setActiveNetwork] = useState(MUNICIPAL_NETWORKS[0])
 
   const overview = useJalFlowStore((s) => s.overview)
   const energyOverview = useJalFlowStore((s) => s.energyOverview)
   const aiStatus = useJalFlowStore((s) => s.aiStatus)
   const wsConnected = useJalFlowStore((s) => s.wsConnected)
-  const sidebarCollapsed = useJalFlowStore((s) => s.sidebarCollapsed)
-  const setSidebarCollapsed = useJalFlowStore((s) => s.setSidebarCollapsed)
+  const theme = useJalFlowStore((s) => s.theme)
+  const toggleTheme = useJalFlowStore((s) => s.toggleTheme)
   const toggleSimulation = useJalFlowStore((s) => s.toggleSimulation)
   const controlScenario = useJalFlowStore((s) => s.controlScenario)
   const resetSimulation = useJalFlowStore((s) => s.resetSimulation)
+
+  // Ensure HTML class matches store theme on mount
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   const activeAlerts =
     overview?.recent_alerts.filter((a) => a.status === 'open' || a.status === 'investigating') ?? []
   const suspectedLeaksCount = overview?.hydraulics?.suspected_leaks_count ?? 0
   const lowBatteryAlerts = energyOverview?.low_battery_alerts_count ?? 0
+  const meta = PAGE_META[location.pathname] ?? { title: 'Dashboard', group: 'JalFlow AI' }
 
-  const q = navSearch.trim().toLowerCase()
-  const filteredPrimary = useMemo(
-    () => (q ? PRIMARY_NAV.filter((n) => n.label.toLowerCase().includes(q)) : PRIMARY_NAV),
-    [q],
+  const isIntelRoute = ['/forecasting', '/allocation', '/anomalies', '/leaks'].includes(
+    location.pathname,
   )
-  const filteredDiagnostics = useMemo(
-    () => (q ? DIAGNOSTICS_NAV.filter((n) => n.label.toLowerCase().includes(q)) : DIAGNOSTICS_NAV),
-    [q],
-  )
-
-  const renderNavLink = (item: (typeof PRIMARY_NAV)[number]) => {
-    const Icon = item.icon
-    const active = location.pathname === item.to
-    return (
-      <NavLink
-        key={item.to}
-        to={item.to}
-        className={cn(
-          'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
-          active
-            ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
-            : 'text-[#A1A1AA] border border-transparent hover:bg-[#18181B]/60 hover:text-[#FAFAFA]',
-        )}
-      >
-        <Icon
-          className={cn(
-            'h-4 w-4 shrink-0 transition-colors',
-            active ? 'text-[#22D3EE]' : 'text-[#71717A] group-hover:text-[#FAFAFA]',
-          )}
-        />
-        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-        {!sidebarCollapsed && item.to === '/anomalies' && activeAlerts.length > 0 && (
-          <span className="ml-auto rounded-full border border-[#EF4444]/35 bg-[#EF4444]/15 px-1.5 py-0.2 font-mono-num text-[10px] font-semibold text-[#F87171]">
-            {activeAlerts.length}
-          </span>
-        )}
-        {!sidebarCollapsed && item.to === '/leaks' && suspectedLeaksCount > 0 && (
-          <span className="ml-auto rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-1.5 py-0.2 font-mono-num text-[10px] font-semibold text-[#FBBF24]">
-            {suspectedLeaksCount}
-          </span>
-        )}
-        {!sidebarCollapsed && item.to === '/energy' && lowBatteryAlerts > 0 && (
-          <span className="ml-auto rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-1.5 py-0.2 font-mono-num text-[10px] font-semibold text-[#FBBF24]">
-            {lowBatteryAlerts}
-          </span>
-        )}
-      </NavLink>
-    )
-  }
 
   return (
-    <div className="flex min-h-screen bg-[#09090B] text-[#FAFAFA]">
-      {/* Unslop Obsidian Navigation Rail */}
-      <motion.aside
-        animate={{ width: sidebarCollapsed ? 72 : 248 }}
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
-        className="sticky top-0 z-30 flex h-screen shrink-0 flex-col border-r border-[#27272A] bg-[#09090B]"
-      >
-        <div className="flex h-14 items-center justify-between border-b border-[#27272A] px-3.5">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#27272A] bg-[#18181B] text-[#22D3EE]">
-              <Droplets className="h-4 w-4" />
-            </div>
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold tracking-tight text-[#FAFAFA]">
-                  JalFlow AI
-                </div>
-                <div className="truncate text-[11px] text-[#71717A]">
-                  Butibori Municipal Grid
-                </div>
-              </div>
-            )}
+    <SidebarProvider>
+      <Sidebar variant="inset" collapsible="icon">
+        {/* Sidebar-07 Team/Municipality Switcher Header */}
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
+                    <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                      <activeNetwork.icon className="size-4" />
+                    </div>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-semibold">{activeNetwork.name}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {activeNetwork.plan}
+                      </span>
+                    </div>
+                    <ChevronsUpDown className="ml-auto size-4" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-60 rounded-lg"
+                  align="start"
+                  side="right"
+                  sideOffset={4}
+                >
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">
+                    Municipal Networks (Synthetic)
+                  </DropdownMenuLabel>
+                  {MUNICIPAL_NETWORKS.map((net) => (
+                    <DropdownMenuItem
+                      key={net.id}
+                      onClick={() => {
+                        setActiveNetwork(net)
+                        navigate(net.route)
+                      }}
+                      className="gap-2 p-2"
+                    >
+                      <div className="flex size-6 items-center justify-center rounded-md border border-border">
+                        <net.icon className="size-3.5 shrink-0" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-medium">{net.name}</span>
+                        <span className="text-[10px] text-muted-foreground">{net.plan}</span>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent>
+          {/* Dashboard-01 Primary Quick Action + Core Group */}
+          <SidebarGroup>
+            <SidebarGroupLabel>Home</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/dashboard'}
+                  tooltip="Dashboard"
+                >
+                  <NavLink to="/dashboard">
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/monitoring'}
+                  tooltip="Live Monitoring"
+                >
+                  <NavLink to="/monitoring">
+                    <Activity />
+                    <span>Live Monitoring</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/map'}
+                  tooltip="Water Network Map"
+                >
+                  <NavLink to="/map">
+                    <MapIcon />
+                    <span>Water Network Map</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+
+          {/* Sidebar-07 & Sidebar-03 Collapsible Nested Water Intelligence Group */}
+          <SidebarGroup>
+            <SidebarGroupLabel>Water Intelligence</SidebarGroupLabel>
+            <SidebarMenu>
+              <Collapsible asChild defaultOpen={true} className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton
+                      isActive={isIntelRoute}
+                      tooltip="Analytics & Diagnostics"
+                    >
+                      <Sliders />
+                      <span>Analytics &amp; Physics</span>
+                      <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          asChild
+                          isActive={location.pathname === '/forecasting'}
+                        >
+                          <NavLink to="/forecasting">
+                            <TrendingUp />
+                            <span>Demand Forecasting</span>
+                          </NavLink>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          asChild
+                          isActive={location.pathname === '/allocation'}
+                        >
+                          <NavLink to="/allocation">
+                            <Sliders />
+                            <span>Water Allocation</span>
+                          </NavLink>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          asChild
+                          isActive={location.pathname === '/anomalies'}
+                          className="whitespace-nowrap"
+                        >
+                          <NavLink to="/anomalies">
+                            <AlertTriangle />
+                            <span className="truncate">Anomalies</span>
+                            {activeAlerts.length > 0 && (
+                              <span className="ml-auto shrink-0 rounded-full bg-red-500/15 px-1.5 font-mono-num text-[10px] font-semibold text-red-500">
+                                {activeAlerts.length}
+                              </span>
+                            )}
+                          </NavLink>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          asChild
+                          isActive={location.pathname === '/leaks'}
+                          className="whitespace-nowrap"
+                        >
+                          <NavLink to="/leaks">
+                            <Crosshair />
+                            <span className="truncate">Leak Pinpoint</span>
+                            {suspectedLeaksCount > 0 && (
+                              <span className="ml-auto shrink-0 rounded-full bg-amber-500/15 px-1.5 font-mono-num text-[10px] font-semibold text-amber-500">
+                                {suspectedLeaksCount}
+                              </span>
+                            )}
+                          </NavLink>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+            </SidebarMenu>
+          </SidebarGroup>
+
+          {/* Documents, SolarFlow & Local AI Group */}
+          <SidebarGroup>
+            <SidebarGroupLabel>Energy &amp; Documents</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/energy'}
+                  tooltip="SolarFlow Energy"
+                >
+                  <NavLink to="/energy">
+                    <Sun />
+                    <span>SolarFlow Energy</span>
+                    {lowBatteryAlerts > 0 && (
+                      <span className="ml-auto rounded-full bg-amber-500/15 px-1.5 font-mono-num text-[10px] font-semibold text-amber-500">
+                        {lowBatteryAlerts}
+                      </span>
+                    )}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/ai-assistant'}
+                  tooltip="AI Assistant"
+                >
+                  <NavLink to="/ai-assistant">
+                    <Bot />
+                    <span>JalFlow Assistant</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/reports'}
+                  tooltip="Reports"
+                >
+                  <NavLink to="/reports">
+                    <FileText />
+                    <span>Reports</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+
+          {/* Bottom Secondary Settings Group */}
+          <SidebarGroup className="mt-auto">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === '/settings'}
+                  tooltip="Settings"
+                >
+                  <NavLink to="/settings">
+                    <Settings />
+                    <span>Settings</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+
+        {/* Sidebar-07 / Dashboard-01 Operator Profile Footer */}
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted font-mono-num text-xs font-semibold">
+                      BN
+                    </div>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-medium">Municipal Operator</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        PS 1.2 · Tick #{overview?.simulation.tick_count ?? 0}
+                      </span>
+                    </div>
+                    <ChevronsUpDown className="ml-auto size-4" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 rounded-lg" side="right" align="end">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">
+                    JalFlow Workspace
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => navigate('/settings')}>
+                    <Settings className="size-4" />
+                    System &amp; LM Studio Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/reports')}>
+                    <FileText className="size-4" />
+                    Export Municipal Reports
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={toggleTheme}>
+                    {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                    Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={resetSimulation} variant="destructive">
+                    <RotateCcw className="size-4" />
+                    Reset Synthetic Telemetry
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+
+      {/* Main Inset Content Shell (Dashboard-01 + Sidebar-07) */}
+      <SidebarInset>
+        <header className="sticky top-0 z-20 flex h-13 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbLink
+                    href="/dashboard"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigate('/dashboard')
+                    }}
+                  >
+                    {meta.group}
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{meta.title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            <Badge variant="cyan" className="ml-1 hidden sm:inline-flex">
+              SYNTHETIC DATA
+            </Badge>
           </div>
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="rounded-md p-1 text-[#71717A] hover:bg-[#18181B] hover:text-[#FAFAFA] cursor-pointer"
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {sidebarCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
-          </button>
-        </div>
 
-        {/* Clean Sidebar Filter Input (Ember / Unslop inspired) */}
-        {!sidebarCollapsed && (
-          <div className="px-3 pt-3">
-            <div className="relative flex items-center">
-              <Search className="absolute left-2.5 h-3.5 w-3.5 text-[#71717A]" />
-              <input
-                value={navSearch}
-                onChange={(e) => setNavSearch(e.target.value)}
-                placeholder="Filter modules..."
-                className="h-8 w-full rounded-lg border border-[#27272A] bg-[#111114] pl-8 pr-2 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#0EA5E9] focus:outline-none"
-              />
-            </div>
-          </div>
-        )}
-
-        <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
-          <div className="space-y-0.5">
-            {!sidebarCollapsed && (
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
-                Operations
-              </div>
-            )}
-            {filteredPrimary.map(renderNavLink)}
-          </div>
-
-          <div className="space-y-0.5">
-            {!sidebarCollapsed && (
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
-                Diagnostics & Intelligence
-              </div>
-            )}
-            {filteredDiagnostics.map(renderNavLink)}
-          </div>
-        </nav>
-
-        {/* Quiet System Telemetry Footer */}
-        <div className="border-t border-[#27272A] p-3">
-          {!sidebarCollapsed ? (
-            <div className="rounded-lg border border-[#27272A] bg-[#111114] px-3 py-2.5 text-[11px]">
-              <div className="flex items-center justify-between text-[#FAFAFA] font-medium">
-                <span>PS 1.2 · Synthetic Mode</span>
-                <span className="font-mono-num text-[10px] text-[#22D3EE]">
-                  T+{overview?.simulation.tick_count ?? 0}
-                </span>
-              </div>
-              <p className="mt-1 text-[#71717A] leading-snug">
-                Simulated telemetry only. Not verified municipal sensor readings.
-              </p>
-            </div>
-          ) : (
-            <div className="flex justify-center">
-              <span className="h-2 w-2 rounded-full bg-[#22D3EE]" />
-            </div>
-          )}
-        </div>
-      </motion.aside>
-
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Crisp Single-Row Top Command Header */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#27272A] bg-[#09090B]/95 px-4 sm:px-6 backdrop-blur-md">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate text-sm font-semibold tracking-tight text-[#FAFAFA]">
-              Butibori Water Command
-            </span>
-            <Badge variant="cyan">SYNTHETIC DATA</Badge>
-            <span className="hidden xl:inline text-xs text-[#71717A] whitespace-nowrap">
-              Deterministic Rust Analytics
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Button
               size="sm"
-              variant={overview?.simulation.shortage_mode ? 'danger' : 'secondary'}
+              variant={overview?.simulation.shortage_mode ? 'danger' : 'outline'}
               onClick={() =>
                 controlScenario({
                   shortage_mode: !(overview?.simulation.shortage_mode ?? false),
@@ -236,7 +478,7 @@ export function CommandLayout({ children }: { children: ReactNode }) {
               }
               title="Toggle 38% supply shortage demonstration scenario"
             >
-              <Gauge className="h-3.5 w-3.5" />
+              <Gauge className="size-3.5" />
               <span className="hidden lg:inline">
                 {overview?.simulation.shortage_mode ? 'Shortage Active' : 'Shortage Demo'}
               </span>
@@ -244,44 +486,35 @@ export function CommandLayout({ children }: { children: ReactNode }) {
 
             <Button
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={toggleSimulation}
               title="Pause or resume synthetic telemetry generation"
             >
               {overview?.simulation.running ? (
                 <>
-                  <Pause className="h-3.5 w-3.5 text-[#22D3EE]" />
+                  <Pause className="size-3.5 text-cyan-500" />
                   <span className="hidden xl:inline">Live Sim</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 text-[#22C55E]" />
+                  <Play className="size-3.5 text-emerald-500" />
                   <span className="hidden xl:inline">Paused</span>
                 </>
               )}
             </Button>
 
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={resetSimulation}
-              title="Reset synthetic simulation dataset"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-
-            <div className="hidden xl:flex items-center gap-2 border-l border-[#27272A] pl-2">
+            <div className="hidden xl:flex items-center gap-1.5 border-l border-border pl-1.5">
               <Badge variant={wsConnected ? 'success' : 'warning'}>
                 <span
                   className={cn(
-                    'h-1.5 w-1.5 rounded-full',
-                    wsConnected ? 'bg-[#22C55E]' : 'bg-[#F59E0B]',
+                    'size-1.5 rounded-full',
+                    wsConnected ? 'bg-emerald-500' : 'bg-amber-500',
                   )}
                 />
                 {wsConnected ? 'WS Live' : 'Reconnecting'}
               </Badge>
               <Badge
-                variant={aiStatus?.connected ? 'default' : 'muted'}
+                variant={aiStatus?.connected ? 'outline' : 'muted'}
                 className="cursor-pointer"
                 onClick={() => navigate('/ai-assistant')}
               >
@@ -289,20 +522,30 @@ export function CommandLayout({ children }: { children: ReactNode }) {
               </Badge>
             </div>
 
-            <div className="hidden sm:flex shrink-0 whitespace-nowrap items-center rounded-lg border border-[#27272A] bg-[#111114] px-2.5 py-1 font-mono-num text-xs text-[#22D3EE]">
+            <div className="hidden sm:flex shrink-0 whitespace-nowrap items-center rounded-md border border-border bg-muted/50 px-2 py-1 font-mono-num text-xs text-foreground">
               {formatShortTime(overview?.simulation.simulated_clock)} IST
             </div>
+
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={toggleTheme}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </Button>
 
             <div className="relative">
               <Button
                 size="icon"
-                variant="secondary"
+                variant="outline"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="System Notifications"
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="size-4" />
                 {activeAlerts.length > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] font-mono-num text-[10px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-destructive font-mono-num text-[10px] font-bold text-white">
                     {activeAlerts.length}
                   </span>
                 )}
@@ -315,33 +558,33 @@ export function CommandLayout({ children }: { children: ReactNode }) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.97 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 mt-2 w-80 rounded-xl border border-[#27272A] bg-[#111114] p-3 shadow-2xl z-50"
+                    className="absolute right-0 mt-2 w-80 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl z-50"
                   >
-                    <div className="mb-2 flex items-center justify-between border-b border-[#27272A] pb-2">
+                    <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
                       <span className="text-xs font-semibold">Investigation Alerts</span>
                       <button
                         onClick={() => {
                           setNotifOpen(false)
                           navigate('/anomalies')
                         }}
-                        className="text-[11px] text-[#22D3EE] hover:underline cursor-pointer"
+                        className="text-[11px] text-primary hover:underline cursor-pointer"
                       >
                         View all
                       </button>
                     </div>
                     <div className="max-h-64 space-y-2 overflow-y-auto">
                       {activeAlerts.length === 0 ? (
-                        <div className="py-4 text-center text-xs text-[#71717A]">
+                        <div className="py-4 text-center text-xs text-muted-foreground">
                           No open investigation alerts.
                         </div>
                       ) : (
                         activeAlerts.slice(0, 5).map((a) => (
                           <div
                             key={a.id}
-                            className="rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 text-xs"
+                            className="rounded-lg border border-border bg-background p-2.5 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium text-[#FAFAFA] truncate">
+                              <span className="font-medium truncate">
                                 {a.zone_name ?? a.zone_id}
                               </span>
                               <Badge
@@ -356,7 +599,7 @@ export function CommandLayout({ children }: { children: ReactNode }) {
                                 {a.severity}
                               </Badge>
                             </div>
-                            <p className="mt-1 line-clamp-2 text-[11px] text-[#A1A1AA]">
+                            <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
                               {a.description}
                             </p>
                           </div>
@@ -367,21 +610,26 @@ export function CommandLayout({ children }: { children: ReactNode }) {
                 )}
               </AnimatePresence>
             </div>
+
+            <Button size="sm" onClick={() => navigate('/allocation')} className="hidden md:inline-flex">
+              <PlusCircle className="size-3.5" />
+              Optimise
+            </Button>
           </div>
         </header>
 
-        {/* Workspace Content */}
-        <main className="flex-1 p-4 sm:p-6">
+        <div className="flex flex-1 flex-col @container/main">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16 }}
+            className="flex flex-1 flex-col gap-4 p-4 lg:p-6"
           >
             {children}
           </motion.div>
-        </main>
-      </div>
-    </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

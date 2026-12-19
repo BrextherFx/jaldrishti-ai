@@ -70,7 +70,7 @@ export function ForecastingPage() {
             <TrendingUp className="h-5 w-5 text-[#22D3EE]" />
             Demand Forecasting & Model Evaluation
           </h1>
-          <p className="text-xs text-[#A1A1AA]">{forecast.note}</p>
+          <p className="text-xs text-muted-foreground">{forecast.note}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +102,7 @@ export function ForecastingPage() {
                 {formatNum(evalMetric.regression_mae)} m³/hr
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-[#A1A1AA]">
+            <CardContent className="text-xs text-muted-foreground">
               vs Moving Avg baseline: {formatNum(evalMetric.moving_avg_mae)} m³/hr
             </CardContent>
           </Card>
@@ -114,7 +114,7 @@ export function ForecastingPage() {
                 {formatNum(evalMetric.regression_rmse)} m³/hr
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-[#A1A1AA]">
+            <CardContent className="text-xs text-muted-foreground">
               vs Moving Avg RMSE: {formatNum(evalMetric.moving_avg_rmse)} m³/hr
             </CardContent>
           </Card>
@@ -126,7 +126,7 @@ export function ForecastingPage() {
                 {formatNum(evalMetric.regression_mape)}%
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-[#A1A1AA]">
+            <CardContent className="text-xs text-muted-foreground">
               vs Moving Avg MAPE: {formatNum(evalMetric.moving_avg_mape)}%
             </CardContent>
           </Card>
@@ -134,11 +134,11 @@ export function ForecastingPage() {
           <Card>
             <CardHeader>
               <CardDescription>Active Model Architecture</CardDescription>
-              <CardTitle className="font-mono-num text-sm text-[#FAFAFA]">
+              <CardTitle className="font-mono-num text-sm text-foreground">
                 {evalMetric.model_version}
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-[#A1A1AA]">
+            <CardContent className="text-xs text-muted-foreground">
               Polars rolling window + cyclic harmonics + AR(1)
             </CardContent>
           </Card>
@@ -160,13 +160,13 @@ export function ForecastingPage() {
         <CardContent className="h-80">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={comparisonChartData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-              <XAxis dataKey="time" stroke="#A1A1AA" fontSize={11} />
-              <YAxis stroke="#A1A1AA" fontSize={11} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="time" stroke="var(--muted-foreground)" fontSize={11} />
+              <YAxis stroke="var(--muted-foreground)" fontSize={11} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#111114',
-                  borderColor: '#27272A',
+                  backgroundColor: 'var(--popover)',
+                  borderColor: 'var(--border)',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
@@ -195,7 +195,7 @@ export function ForecastingPage() {
                 type="monotone"
                 dataKey="movingAvg"
                 name="Moving Average Baseline"
-                stroke="#A1A1AA"
+                stroke="var(--muted-foreground)"
                 strokeWidth={1.6}
                 strokeDasharray="2 3"
                 dot={false}
@@ -229,7 +229,7 @@ export function ForecastingPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="py-2.5 pr-4">Forecast Timestamp</th>
                   <th className="py-2.5 pr-4">Regression Prediction</th>
                   <th className="py-2.5 pr-4">Daily Equivalent</th>
@@ -238,22 +238,22 @@ export function ForecastingPage() {
                   <th className="py-2.5">Data Label</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#27272A]/60">
+              <tbody className="divide-y divide-border/60">
                 {horizonRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#18181B]/40">
+                  <tr key={row.id} className="hover:bg-muted/40">
                     <td className="py-2 pr-4 font-mono-num">
                       {formatDateTime(row.forecast_timestamp)}
                     </td>
                     <td className="py-2 pr-4 font-mono-num font-semibold text-[#22D3EE]">
                       {formatNum(row.predicted_demand)} m³/hr
                     </td>
-                    <td className="py-2 pr-4 font-mono-num text-[#FAFAFA]">
+                    <td className="py-2 pr-4 font-mono-num text-foreground">
                       {formatNum(row.predicted_demand * 24, 0)} m³/day
                     </td>
-                    <td className="py-2 pr-4 font-mono-num text-[#A1A1AA]">
+                    <td className="py-2 pr-4 font-mono-num text-muted-foreground">
                       {formatNum(row.baseline_ma_demand)} m³/hr
                     </td>
-                    <td className="py-2 pr-4 font-mono-num text-[#A1A1AA]">
+                    <td className="py-2 pr-4 font-mono-num text-muted-foreground">
                       {formatNum(row.lower_bound)} – {formatNum(row.upper_bound)} m³/hr
                     </td>
                     <td className="py-2">

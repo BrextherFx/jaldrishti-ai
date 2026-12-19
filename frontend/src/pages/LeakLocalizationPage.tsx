@@ -97,7 +97,7 @@ export function LeakLocalizationPage() {
             <Crosshair className="h-5 w-5 text-[#22D3EE]" />
             Hydraulic & Acoustic Leak Localization
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Bernoulli energy head, Continuity mass balance, Darcy–Weisbach friction drop, and
             acoustic cross-correlation wave propagation
           </p>
@@ -131,16 +131,16 @@ export function LeakLocalizationPage() {
               H = P/(ρg) + v²/(2g) + z
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-xs text-[#A1A1AA]">
+          <CardContent className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Upstream Head (H₁)</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.bernoulli_head_up_m)} m
               </span>
             </div>
             <div className="flex justify-between">
               <span>Downstream Head (H₂)</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.bernoulli_head_down_m)} m
               </span>
             </div>
@@ -160,17 +160,17 @@ export function LeakLocalizationPage() {
               ΔQ = Q_in − Q_out = A·Δv
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-xs text-[#A1A1AA]">
+          <CardContent className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Q_in / Q_out</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.upstream_flow_m3_hr)} /{' '}
                 {formatNum(selectedPipe.downstream_flow_m3_hr)} m³/h
               </span>
             </div>
             <div className="flex justify-between">
               <span>Velocity (v₁ → v₂)</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {selectedPipe.velocity_in_m_s.toFixed(2)} →{' '}
                 {selectedPipe.velocity_out_m_s.toFixed(2)} m/s
               </span>
@@ -193,20 +193,20 @@ export function LeakLocalizationPage() {
         <Card>
           <CardHeader>
             <CardDescription>3. Darcy–Weisbach Friction Loss</CardDescription>
-            <CardTitle className="font-mono-num text-base text-[#FAFAFA]">
+            <CardTitle className="font-mono-num text-base text-foreground">
               h_f = f · (L/D) · (v²/2g)
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-xs text-[#A1A1AA]">
+          <CardContent className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Expected Friction ΔP</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.darcy_expected_drop_kpa)} kPa
               </span>
             </div>
             <div className="flex justify-between">
               <span>Measured Pressure Drop</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.measured_pressure_drop_kpa)} kPa
               </span>
             </div>
@@ -233,16 +233,16 @@ export function LeakLocalizationPage() {
               x = (L − c · Δt) / 2
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-xs text-[#A1A1AA]">
+          <CardContent className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Sensor Spacing (L)</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.length_m, 0)} m
               </span>
             </div>
             <div className="flex justify-between">
               <span>Wave Speed (c) · Δt</span>
-              <span className="font-mono-num text-[#FAFAFA]">
+              <span className="font-mono-num text-foreground">
                 {formatNum(selectedPipe.wave_speed_c_m_s, 0)} m/s ·{' '}
                 {formatNum(selectedPipe.acoustic_delta_t_ms)} ms
               </span>
@@ -278,27 +278,27 @@ export function LeakLocalizationPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Underground Pipe & Sensor Schematic (Inspired by Image 3) */}
-            <div className="relative rounded-xl border border-[#27272A] bg-[#09090B] p-5">
+            <div className="relative rounded-xl border border-border bg-background p-5">
               <div className="mb-3 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[#0EA5E9]/50 bg-[#0EA5E9]/15 font-mono-num text-[11px] font-bold text-[#38BDF8]">
                     A
                   </span>
                   <div>
-                    <div className="font-medium text-[#FAFAFA]">Upstream Sensor A</div>
-                    <div className="font-mono-num text-[10px] text-[#71717A]">
+                    <div className="font-medium text-foreground">Upstream Sensor A</div>
+                    <div className="font-mono-num text-[10px] text-muted-foreground">
                       {formatNum(selectedPipe.upstream_pressure_kpa)} kPa ·{' '}
                       {formatNum(selectedPipe.upstream_flow_m3_hr)} m³/hr
                     </div>
                   </div>
                 </div>
-                <div className="text-center font-mono-num text-[11px] text-[#A1A1AA]">
+                <div className="text-center font-mono-num text-[11px] text-muted-foreground">
                   L = {formatNum(selectedPipe.length_m, 0)} m
                 </div>
                 <div className="flex items-center gap-2 text-right">
                   <div>
-                    <div className="font-medium text-[#FAFAFA]">Downstream Sensor B</div>
-                    <div className="font-mono-num text-[10px] text-[#71717A]">
+                    <div className="font-medium text-foreground">Downstream Sensor B</div>
+                    <div className="font-mono-num text-[10px] text-muted-foreground">
                       {formatNum(selectedPipe.downstream_pressure_kpa)} kPa ·{' '}
                       {formatNum(selectedPipe.downstream_flow_m3_hr)} m³/hr
                     </div>
@@ -312,7 +312,7 @@ export function LeakLocalizationPage() {
               {/* Pipeline Track + Dynamic Leak Marker */}
               <div className="relative my-8 h-6 flex items-center">
                 {/* Pipe cylinder */}
-                <div className="h-3 w-full rounded-full border border-[#27272A] bg-[#18181B] overflow-hidden relative">
+                <div className="h-3 w-full rounded-full border border-border bg-muted overflow-hidden relative">
                   <div
                     className="h-full bg-gradient-to-r from-[#0EA5E9]/45 via-[#22D3EE]/45 to-[#0EA5E9]/25"
                     style={{ width: `${previewRatioPct}%` }}
@@ -333,16 +333,16 @@ export function LeakLocalizationPage() {
               </div>
 
               {/* Wave Propagation Distances Footer */}
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A1A1AA]">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                 <span className="font-mono-num">
-                  ← Acoustic travel to A: <strong className="text-[#FAFAFA]">{formatNum(previewX, 0)} m</strong>
+                  ← Acoustic travel to A: <strong className="text-foreground">{formatNum(previewX, 0)} m</strong>
                 </span>
                 <span className="font-mono-num text-[#22D3EE]">
                   ({previewRatioPct.toFixed(1)}% along segment)
                 </span>
                 <span className="font-mono-num">
                   Acoustic travel to B:{' '}
-                  <strong className="text-[#FAFAFA]">
+                  <strong className="text-foreground">
                     {formatNum(Math.max(0, selectedPipe.length_m - previewX), 0)} m
                   </strong>{' '}
                   →
@@ -353,7 +353,7 @@ export function LeakLocalizationPage() {
             {/* Interactive Controls */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">Pipeline Segment</label>
+                <label className="text-xs font-medium text-muted-foreground">Pipeline Segment</label>
                 <SelectNative
                   value={selectedPipeId}
                   onChange={(e) => setSelectedPipeId(e.target.value)}
@@ -367,7 +367,7 @@ export function LeakLocalizationPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">
+                <label className="text-xs font-medium text-muted-foreground">
                   Calibrated Wave Speed c (m/s)
                 </label>
                 <Input
@@ -383,7 +383,7 @@ export function LeakLocalizationPage() {
 
               <div className="space-y-2 sm:col-span-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">Arrival Time Difference Δt (ms)</span>
+                  <span className="text-muted-foreground">Arrival Time Difference Δt (ms)</span>
                   <span className="font-mono-num font-semibold text-[#22D3EE]">
                     {deltaTMs} ms
                   </span>
@@ -399,7 +399,7 @@ export function LeakLocalizationPage() {
 
               <div className="space-y-2 sm:col-span-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">Simulated Continuity Flow Loss (%)</span>
+                  <span className="text-muted-foreground">Simulated Continuity Flow Loss (%)</span>
                   <span className="font-mono-num font-semibold text-[#F87171]">
                     {leakSeverityPct}%
                   </span>
@@ -448,13 +448,13 @@ export function LeakLocalizationPage() {
                 data={pressureChartData}
                 margin={{ top: 10, right: 8, left: -14, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
-                <XAxis dataKey="pipe" stroke="#A1A1AA" fontSize={11} />
-                <YAxis stroke="#A1A1AA" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="pipe" stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111114',
-                    borderColor: '#27272A',
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -483,7 +483,7 @@ export function LeakLocalizationPage() {
         <CardContent className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#27272A] text-[#A1A1AA]">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="py-2.5 pr-3">Pipeline Segment</th>
                 <th className="py-2.5 pr-3">Spec</th>
                 <th className="py-2.5 pr-3">Length L</th>
@@ -494,28 +494,28 @@ export function LeakLocalizationPage() {
                 <th className="py-2.5">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#27272A]/70">
+            <tbody className="divide-y divide-border/70">
               {segments.map((seg) => (
                 <tr
                   key={seg.pipe_id}
                   onClick={() => setSelectedPipeId(seg.pipe_id)}
                   className={cn(
-                    'cursor-pointer transition-colors hover:bg-[#18181B]/70',
-                    seg.pipe_id === selectedPipeId && 'bg-[#18181B]',
+                    'cursor-pointer transition-colors hover:bg-muted/70',
+                    seg.pipe_id === selectedPipeId && 'bg-muted',
                   )}
                 >
-                  <td className="py-2.5 pr-3 font-medium text-[#FAFAFA]">
+                  <td className="py-2.5 pr-3 font-medium text-foreground">
                     <div>{seg.pipe_name}</div>
-                    <div className="font-mono-num text-[10px] text-[#71717A]">{seg.pipe_id}</div>
+                    <div className="font-mono-num text-[10px] text-muted-foreground">{seg.pipe_id}</div>
                   </td>
-                  <td className="py-2.5 pr-3 text-[#A1A1AA]">
+                  <td className="py-2.5 pr-3 text-muted-foreground">
                     {seg.material} · DN{seg.diameter_mm}
                   </td>
                   <td className="py-2.5 pr-3 font-mono-num">{formatNum(seg.length_m, 0)} m</td>
                   <td
                     className={cn(
                       'py-2.5 pr-3 font-mono-num font-semibold',
-                      seg.flow_loss_pct > 10 ? 'text-[#F87171]' : 'text-[#FAFAFA]',
+                      seg.flow_loss_pct > 10 ? 'text-[#F87171]' : 'text-foreground',
                     )}
                   >
                     {formatNum(seg.continuity_delta_q_m3_hr)} m³/hr ({formatNum(seg.flow_loss_pct)}%)

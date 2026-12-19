@@ -130,7 +130,7 @@ export function AiAssistantPage() {
             <Bot className="h-5 w-5 text-[#22D3EE]" />
             JalFlow Intelligence — Local AI Assistant
           </h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-muted-foreground">
             Backend-proxied LM Studio integration with deterministic Rust analytics grounding &
             offline fallback
           </p>
@@ -163,7 +163,7 @@ export function AiAssistantPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Chat Stream Panel */}
         <Card className="lg:col-span-8 flex flex-col h-[640px]">
-          <CardHeader className="border-b border-[#27272A] pb-3">
+          <CardHeader className="border-b border-border pb-3">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <CardTitle className="flex items-center gap-2">
@@ -187,11 +187,11 @@ export function AiAssistantPage() {
                 className={cn(
                   'flex flex-col max-w-[88%] rounded-xl p-3.5 text-xs leading-relaxed',
                   m.role === 'user'
-                    ? 'ml-auto bg-[#0EA5E9]/20 border border-[#0EA5E9]/40 text-[#FAFAFA]'
-                    : 'mr-auto bg-[#18181B]/80 border border-[#27272A] text-[#E2E8F0]',
+                    ? 'ml-auto bg-[#0EA5E9]/20 border border-[#0EA5E9]/40 text-foreground'
+                    : 'mr-auto bg-muted/80 border border-border text-foreground',
                 )}
               >
-                <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px] text-[#A1A1AA]">
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px] text-muted-foreground">
                   <span className="font-semibold uppercase tracking-wider">
                     {m.role === 'user' ? 'Municipal Operator' : 'JalFlow Intelligence'}
                   </span>
@@ -212,7 +212,7 @@ export function AiAssistantPage() {
               e.preventDefault()
               sendPrompt(input)
             }}
-            className="border-t border-[#27272A] p-3 flex items-center gap-2"
+            className="border-t border-border p-3 flex items-center gap-2"
           >
             <Input
               value={input}
@@ -251,7 +251,7 @@ export function AiAssistantPage() {
                   key={q}
                   onClick={() => sendPrompt(q)}
                   disabled={streaming}
-                  className="w-full rounded-lg border border-[#27272A] bg-[#09090B]/80 px-3 py-2 text-left text-xs text-[#CBD5E1] hover:border-[#22D3EE]/60 hover:text-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full rounded-lg border border-border bg-background/80 px-3 py-2 text-left text-xs text-muted-foreground hover:border-[#22D3EE]/60 hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -267,11 +267,11 @@ export function AiAssistantPage() {
               </CardTitle>
               <CardDescription>What the Rust proxy injects into every prompt</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2 text-xs text-[#A1A1AA]">
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B]/75 p-2.5 space-y-1">
+            <CardContent className="space-y-2 text-xs text-muted-foreground">
+              <div className="rounded-lg border border-border bg-background/75 p-2.5 space-y-1">
                 <div className="flex justify-between">
                   <span>Available Supply</span>
-                  <span className="font-mono-num text-[#FAFAFA]">
+                  <span className="font-mono-num text-foreground">
                     {formatNum(overview?.available_water_supply_m3_hr)} m³/hr
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export function AiAssistantPage() {
                   </span>
                 </div>
               </div>
-              <div className="flex items-start gap-2 rounded-lg border border-[#27272A] bg-[#18181B]/40 p-2.5 text-[11px]">
+              <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-2.5 text-[11px]">
                 <Terminal className="h-4 w-4 shrink-0 text-[#22D3EE] mt-0.5" />
                 <span>
                   LLM cannot invent sensor values, alter LP constraints, or run SQL queries. All
